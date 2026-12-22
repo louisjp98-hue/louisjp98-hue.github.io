@@ -45,12 +45,15 @@ const greeting="Come closer. I am your tarot reader. Ask me about love, money, o
 const deck=[["The Lovers","A choice of the heart is near. Choose with honesty, not fear."],["The Star","Hope returns after a dark season. Follow the quiet light."],["The Moon","Something hidden is moving beneath the surface. Wait, and watch."],["The Sun","Warmth, clarity and good news are coming toward you."],["Wheel of Fortune","The wheel turns in your favour. Be ready to move."],["The Magician","You already hold the tools. Begin, and the path opens."],["Strength","Gentle patience will win where force cannot."],["The World","A cycle completes. A new door stands open."]];
 let subscribed=false,freeUsed=false;
 function speak(text){const p=document.getElementById('portrait');speechSynthesis.cancel();
- const parts=text.match(/[^.!?]+[.!?]+/g)||[text];let i=0;p.classList.add('speaking');
+ const parts=text.match(/[^.!?,;]+[.!?,;]*/g).map(x=>x.trim()).filter(Boolean);let i=0;p.classList.add('speaking');
  const next=()=>{if(i>=parts.length){p.classList.remove('speaking');return}
-  const u=new SpeechSynthesisUtterance(parts[i++].trim());u.rate=.78;u.pitch=.75;
+  const part=parts[i++];const u=new SpeechSynthesisUtterance(part);u.rate=.72;u.pitch=.75;
   const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
   const pref=vs.find(v=>/female|samantha|zira|aria|jenny|google uk english female/i.test(v.name))||vs[0];
-  if(pref)u.voice=pref;u.onend=()=>setTimeout(next,420);u.onerror=()=>p.classList.remove('speaking');
+  if(pref)u.voice=pref;
+  const pause=/[.!?]$/.test(part)?1100:/[,;]$/.test(part)?650:500;
+  u.onend=()=>{p.classList.remove('speaking');setTimeout(()=>{if(i<parts.length)p.classList.add('speaking');next()},pause)};
+  u.onerror=()=>p.classList.remove('speaking');
   speechSynthesis.speak(u)};next()}
 function draw(n){const c=[...deck].sort(()=>Math.random()-.5).slice(0,n);
  document.getElementById('cards').innerHTML=c.map(x=>`<div class="tcard"><p>✦</p><b>${x[0]}</b><p>${x[1]}</p></div>`).join('');
