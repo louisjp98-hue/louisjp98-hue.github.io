@@ -47,7 +47,7 @@ let subscribed=false,freeUsed=false;
 function speak(text){const p=document.getElementById('portrait');speechSynthesis.cancel();
  const parts=text.match(/[^.!?,;]+[.!?,;]*/g).map(x=>x.trim()).filter(Boolean);let i=0;p.classList.add('speaking');
  const next=()=>{if(i>=parts.length){p.classList.remove('speaking');return}
-  const part=parts[i++];const u=new SpeechSynthesisUtterance(part);u.rate=.68;u.pitch=.62;
+  const part=parts[i++];const u=new SpeechSynthesisUtterance(part);u.rate=.72;u.pitch=.75;
   const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
   const pref=vs.find(v=>/female|samantha|zira|aria|jenny|google uk english female/i.test(v.name))||vs[0];
   if(pref)u.voice=pref;
